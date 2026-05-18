@@ -25,7 +25,7 @@ find_package(OpenCV REQUIRED)
 # NOTE!
 #######
 # Set to OFF if you did not compile OpenCV w. opencv_contrib
-set(WITH_OPENCV_CONTRIB ON)
+set(WITH_OPENCV_CONTRIB OFF)
 
 if (OpenCV_FOUND)
   message(STATUS "Found OpenCV lib : ${OpenCV_VERSION} - ${OpenCV_INCLUDE_DIRS}")
@@ -66,11 +66,12 @@ endif (Ceres_FOUND)
 ########
 # Sophus
 ########
-find_package(Sophus REQUIRED)
+add_subdirectory(Thirdparty/Sophus)
+# find_package(Sophus REQUIRED)
 
-if (Sophus_FOUND)
-  message(STATUS "Found Sophus lib : ${Sophus_VERSION} - ${Sophus_DIR}")
-endif (Sophus_FOUND)
+# if (Sophus_FOUND)
+#   message(STATUS "Found Sophus lib : ${Sophus_VERSION} - ${Sophus_DIR}")
+# endif (Sophus_FOUND)
 
 ##########
 # iBOW-LCD
@@ -100,7 +101,7 @@ find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(PCL REQUIRED)
 find_package(pcl_conversions REQUIRED)
-find_package(backward_ros REQUIRED)
+# find_package(backward_ros REQUIRED)
 
 ###########
 ## Build ##
@@ -137,7 +138,7 @@ target_include_directories(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME}
   Eigen3::Eigen
-  Sophus::Sophus
+  sophus
   Ceres::ceres
   ${OpenCV_LIBRARIES}
 )
@@ -171,7 +172,7 @@ ament_target_dependencies(${PROJECT_NAME}
   PCL
   std_msgs
   cv_bridge
-  backward_ros
+  # backward_ros
 )
 
 install(DIRECTORY include/ DESTINATION include/)
@@ -221,5 +222,9 @@ install(TARGETS
   DESTINATION lib/${PROJECT_NAME}
   INCLUDES DESTINATION include
 )
+
+# Install launch and config directories
+install(DIRECTORY launch/ DESTINATION share/${PROJECT_NAME}/launch/)
+install(DIRECTORY parameters_files/ DESTINATION share/${PROJECT_NAME}/config/)
 
 ament_package()

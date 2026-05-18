@@ -84,7 +84,11 @@ SlamParams::SlamParams(const cv::FileStorage &fsSettings) {
         cv::cv2eigen(cvTbc0,Tbc0);
         cv::cv2eigen(cvTbc1,Tbc1);
 
-        T_left_right_ = Sophus::SE3d(Tbc0.inverse() * Tbc1);
+        Eigen::Matrix4d Tc0b = Eigen::Matrix4d::Identity();
+        Tc0b.topLeftCorner<3, 3>() = Tbc0.topLeftCorner<3, 3>().transpose();
+        Tc0b.topRightCorner<3, 1>() = -Tc0b.topLeftCorner<3, 3>() * Tbc0.topRightCorner<3, 1>();
+
+        T_left_right_ = Sophus::SE3d(Tc0b * Tbc1);
     }
 
     finit_parallax_ = fsSettings["finit_parallax"];

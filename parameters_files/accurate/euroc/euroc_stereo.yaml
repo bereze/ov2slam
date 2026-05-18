@@ -5,57 +5,57 @@
 # Camera Parameters. Adjust them!
 #--------------------------------------------------------------------------------------------
 
-Camera.topic_left: /cam0/image_raw
-Camera.topic_right: /cam1/image_raw
+Camera.topic_left: /camera/camera/infra1/image_rect_raw
+Camera.topic_right: /camera/camera/infra2/image_rect_raw
 
 Camera.model_left: pinhole
 Camera.model_right: pinhole
 
-Camera.left_nwidth: 752
-Camera.left_nheight: 480
+Camera.left_nwidth: 544
+Camera.left_nheight: 640
 
-Camera.right_nwidth: 752
-Camera.right_nheight: 480
+Camera.right_nwidth: 544
+Camera.right_nheight: 640
 
 # Camera calibration and distortion parameters (OpenCV) 
-Camera.fxl: 458.654
-Camera.fyl: 457.296
-Camera.cxl: 367.215
-Camera.cyl: 248.375
+Camera.fxl: 305.453
+Camera.fyl: 305.453
+Camera.cxl: 269.162
+Camera.cyl: 313.403
 
-Camera.k1l: -0.28340811
-Camera.k2l: 0.07395907
-Camera.p1l: 0.00019359
-Camera.p2l: 1.76187114e-05
+Camera.k1l: 0
+Camera.k2l: 0
+Camera.p1l: 0
+Camera.p2l: 0
 
-Camera.fxr: 457.587
-Camera.fyr: 456.134
-Camera.cxr: 379.999
-Camera.cyr: 255.238
+Camera.fxr: 305.453
+Camera.fyr: 305.453
+Camera.cxr: 269.162
+Camera.cyr: 313.403
 
-Camera.k1r: -0.28368365
-Camera.k2r: 0.07451284
-Camera.p1r: -0.00010473
-Camera.p2r: -3.555907e-05
+Camera.k1r: 0.0
+Camera.k2r: 0.0
+Camera.p1r: 0.0
+Camera.p2r: 0.0
 
 # Camera Extrinsic parameters T_b_ci ( v_b = T_b_ci * v_ci )
 body_T_cam0: !!opencv-matrix
    rows: 4
    cols: 4
    dt: d
-   data: [0.0148655429818, -0.999880929698, 0.00414029679422, -0.0216401454975,
-           0.999557249008, 0.0149672133247, 0.025715529948,  -0.064676986768,
-           -0.0257744366974, 0.00375618835797, 0.999660727178, 0.00981073058949,
-           0., 0., 0., 1.]
+   data: [1.0, 0.0, 0.0, -0.0391626927,
+          0.0, 1.0, 0.0, -0.0129838805,
+          0.0, 0.0, 1.0, 0.00981073058949,
+          0.0, 0.0, 0.0, 1.0]
 
 body_T_cam1: !!opencv-matrix
    rows: 4
    cols: 4
    dt: d
-   data: [0.0125552670891, -0.999755099723, 0.0182237714554, -0.0198435579556,
-           0.999598781151, 0.0130119051815, 0.0251588363115, 0.0453689425024,
-          -0.0253898008918, 0.0179005838253, 0.999517347078, 0.00786212447038,
-          0., 0., 0., 1.]
+   data: [0.99999151, -0.00387651, -0.00139925, 0.0602340763,
+           0.00387953, 0.99999014, 0.00216115, -0.0120144232,
+           0.00139086, -0.00216656, 0.99999669, 0.0230233841,
+           0.0, 0.0, 0.0,  1.0]
 
 #--------------------------------------------------------------------------------------------
 # SLAM Parameters. Adjust them!
@@ -149,4 +149,4 @@ nmin_covscore: 25 # Min co-obs for optimizing in SLAM mode BA
 fkf_filtering_ratio: 0.95
 
 # Final Pass
-do_full_ba: 0
+do_full_ba: 1

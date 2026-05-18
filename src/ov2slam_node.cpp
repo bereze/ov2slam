@@ -33,6 +33,10 @@
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/string.hpp>
 
+#include <message_filters/subscriber.h>
+#include <message_filters/sync_policies/approximate_time.h>
+#include <message_filters/time_synchronizer.h>
+
 #include <image_transport/image_transport.hpp>
 #include <image_transport/subscriber_filter.hpp>
 
@@ -63,6 +67,14 @@ public:
     void subRightImage(const sensor_msgs::msg::Image &image) {
         std::lock_guard<std::mutex> lock(img_mutex);
         img1_buf.push(image);
+    }
+
+    void subStereoImages(
+        const sensor_msgs::msg::Image::ConstSharedPtr &left,
+        const sensor_msgs::msg::Image::ConstSharedPtr &right) {
+        std::lock_guard<std::mutex> lock(img_mutex);
+        img0_buf.push(*left);
+        img1_buf.push(*right);
     }
 
     cv::Mat getGrayImageFromMsg(const sensor_msgs::msg::Image &img_msg)
@@ -200,10 +212,41 @@ int main(int argc, char** argv)
     // Create the Bag file reader & callback functions
     SensorsGrabber sb(&slam);
 
-    // Create callbacks according to the topics set in the parameters file
-    auto subleft = node->create_subscription<sensor_msgs::msg::Image>(fsSettings["Camera.topic_left"], 2, [&sb](const sensor_msgs::msg::Image &image){return sb.subLeftImage(image);});
-    auto subright = node->create_subscription<sensor_msgs::msg::Image>(fsSettings["Camera.topic_right"], 2, [&sb](const sensor_msgs::msg::Image &image){return sb.subRightImage(image);});
+    std::shared_ptr<message_filters::Subscriber<sensor_msgs::msg::Image>> subleft_filter;
+    std::shared_ptr<message_filters::Subscriber<sensor_msgs::msg::Image>> subright_filter;
+    typedef message_filters::sync_policies::ApproximateTime<
+        sensor_msgs::msg::Image, sensor_msgs::msg::Image>
+        sync_pol;
+    std::shared_ptr<message_filters::Synchronizer<sync_pol>> sync;
+    rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr subleft;
 
+    if (pparams->stereo_) {
+      subleft_filter = std::make_shared<
+          message_filters::Subscriber<sensor_msgs::msg::Image>>(
+          node, fsSettings["Camera.topic_left"]);
+      subright_filter = std::make_shared<
+          message_filters::Subscriber<sensor_msgs::msg::Image>>(
+          node, fsSettings["Camera.topic_right"]);
+
+      // Create a time synchronizer
+      sync = std::make_shared<message_filters::Synchronizer<sync_pol>>(
+          sync_pol(10), *subleft_filter, *subright_filter);
+      sync->registerCallback(&SensorsGrabber::subStereoImages, &sb);
+    }
+    else {
+      // Create callbacks according to the topics set in the parameters file
+      subleft = node->create_subscription<sensor_msgs::msg::Image>(
+          fsSettings["Camera.topic_left"], 5,
+          [&sb](const sensor_msgs::msg::Image &image) {
+            return sb.subLeftImage(image);
+          });
+    //   auto subright = node->create_subscription<sensor_msgs::msg::Image>(
+    //       fsSettings["Camera.topic_right"], 5,
+    //       [&sb](const sensor_msgs::msg::Image &image) {
+    //         return sb.subRightImage(image);
+    //       });
+    }
+    
     // Start a thread for providing new measurements to the SLAM
     std::thread sync_thread(&SensorsGrabber::sync_process, &sb);
 
